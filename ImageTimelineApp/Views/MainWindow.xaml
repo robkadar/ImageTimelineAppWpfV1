@@ -1,0 +1,77 @@
+﻿<Window x:Class="ImageTimelineApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:ImageTimelineApp.ViewModels"
+        xmlns:controls="clr-namespace:ImageTimelineApp.Views.Controls"
+        xmlns:local="clr-namespace:ImageTimelineApp"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        mc:Ignorable="d"
+        Title="Image Timeline" Height="450" Width="800"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Surface}">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- Menu -->
+        <Menu DockPanel.Dock="Top" Background="{DynamicResource Brush.SurfaceLow}">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Open folder..."
+                          Command="{Binding OpenFolderCommand}"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Command="ApplicationCommands.Close"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Zoom _In"
+          Command="{Binding ZoomCommand}">
+                    <MenuItem.CommandParameter>
+                        <sys:Double>1</sys:Double>
+                    </MenuItem.CommandParameter>
+                </MenuItem>
+
+                <MenuItem Header="Zoom _Out"
+          Command="{Binding ZoomCommand}">
+                    <MenuItem.CommandParameter>
+                        <sys:Double>-1</sys:Double>
+                    </MenuItem.CommandParameter>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Playback">
+                <MenuItem Header="_Play/Pause"
+                          Command="{Binding TogglePlayCommand}"/>
+                <MenuItem Header="_Next"
+                          Command="{Binding JumpToNextCommand}"/>
+                <MenuItem Header="_Previous"
+                          Command="{Binding JumpToPreviousCommand}"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Status bar -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Content="{Binding Items.Count, StringFormat=Images: {0}}"/>
+            <StatusBarItem Content="{Binding CurrentItem.FileName}"/>
+            <StatusBarItem>
+                <ProgressBar IsIndeterminate="True"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
+                             Width="120"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Main content -->
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="160"/>
+            </Grid.RowDefinitions>
+
+            <!-- Image viewer -->
+            <controls:ImageViewerControl Grid.Row="0" DataContext="{Binding ViewerVM}"/>
+
+            <!-- Timeline -->
+            <controls:TimelineControl Grid.Row="1" DataContext="{Binding}"/>
+        </Grid>
+    </DockPanel>
+</Window>
